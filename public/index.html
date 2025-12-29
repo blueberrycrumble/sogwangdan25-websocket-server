@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <title>실시간 메시지 대시보드</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 32px;
+            width: 95%;
+            max-width: 1200px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #374151;
+            text-align: center;
+            margin-bottom: 24px;
+            font-weight: 700;
+        }
+
+        #messages {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            min-height: 300px;
+            max-height: 600px;
+            overflow-y: auto;
+            background: #f9fafb;
+            font-size: 14px;
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .json-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        .json-key {
+            font-weight: 500;
+            color: #1e3a8a;
+            margin-right: 8px;
+        }
+
+        .json-value {
+            color: #2d3748;
+        }
+
+        .json-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-bottom: 16px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .json-table tr {
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .json-table tr:last-child {
+            border-bottom: none;
+        }
+
+        .json-table tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .json-table td {
+            padding: 12px 16px;
+            vertical-align: top;
+            line-height: 1.6;
+        }
+
+        .json-table td.key {
+            width: 200px;
+            background: #f1f5f9;
+            font-weight: 600;
+            color: #1e40af;
+            border-right: 1px solid #e5e7eb;
+        }
+
+        .json-table td.value {
+            color: #1f2937;
+            font-family: 'Consolas', monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .json-table .nested {
+            padding-left: 20px;
+            border-left: 2px solid #e5e7eb;
+        }
+
+        /* 스크롤바 스타일 (선택 사항) */
+        #messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #messages::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+
+        #messages::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 4px;
+        }
+
+        #messages::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .input-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .input-form {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-textarea {
+            flex: 1;
+            min-height: 40px;
+            max-height: 120px;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 14px;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-textarea:focus {
+            border-color: #3b82f6;
+        }
+
+        .send-button {
+            padding: 0 24px;
+            height: 40px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .send-button:hover {
+            background: #2563eb;
+        }
+
+        .send-button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        /* 클라이언트 별 카드 스타일 */
+        .json-table.client-1 td.key {
+            background: #f0f9ff;
+            color: #1e40af;
+            border-right: 1px solid #bfdbfe;
+        }
+
+        .json-table.client-2 td.key {
+            background: #fdf4ff;
+            color: #7e22ce;
+            border-right: 1px solid #f5d0fe;
+        }
+
+        .json-table.client-3 td.key {
+            background: #ecfdf5;
+            color: #047857;
+            border-right: 1px solid #a7f3d0;
+        }
+
+        .json-table.client-4 td.key {
+            background: #fff7ed;
+            color: #c2410c;
+            border-right: 1px solid #fed7aa;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <h1>실시간 메시지 대시보드</h1>
+        <div id="messages">
+            <!-- 메시지가 여기에 추가됩니다 -->
+        </div>
+        <div class="input-section">
+            <form id="messageForm" class="input-form">
+                <textarea 
+                    id="messageInput" 
+                    class="input-textarea" 
+                    placeholder="메시지를 입력하세요..."
+                    rows="1"
+                ></textarea>
+                <button type="submit" class="send-button">전송</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const ws = new WebSocket('ws://localhost:8080');
+        const messagesDiv = document.getElementById('messages');
+
+        ws.onopen = () => {
+            console.log('WebSocket 연결됨');
+        };
+
+        ws.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                
+                // 시스템 메시지에서 클라이언트 ID 저장
+                if (data.system && data.clientId) {
+                    myClientId = data.clientId;
+                }
+                
+                displayJsonAsCards(data);
+            } catch (error) {
+                // JSON 파싱 오류 시 일반 텍스트로 표시
+                const messageElement = document.createElement('div');
+                messageElement.textContent = event.data;
+                messagesDiv.appendChild(messageElement);
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }
+        };
+
+        ws.onclose = () => {
+            console.log('WebSocket 연결 닫힘');
+        };
+
+        function displayJsonAsCards(jsonData) {
+            const table = document.createElement('table');
+            table.className = 'json-table';
+            
+            // 클라이언트 ID에 따라 테이블 클래스 추가
+            if (jsonData.clientId) {
+                const clientNum = parseInt(jsonData.clientId) % 4 + 1; // 1~4 사이의 값으로 변환
+                table.classList.add(`client-${clientNum}`);
+            }
+            
+            function addRow(key, value, depth = 0) {
+                const row = document.createElement('tr');
+                
+                const keyCell = document.createElement('td');
+                keyCell.className = 'key';
+                keyCell.textContent = key;
+                
+                const valueCell = document.createElement('td');
+                valueCell.className = 'value';
+                
+                if (typeof value === 'object' && value !== null) {
+                    // 객체인 경우 재귀적으로 처리
+                    valueCell.innerHTML = '{';
+                    row.appendChild(keyCell);
+                    row.appendChild(valueCell);
+                    table.appendChild(row);
+                    
+                    for (const [k, v] of Object.entries(value)) {
+                        addRow(k, v, depth + 1);
+                    }
+                    
+                    const closingRow = document.createElement('tr');
+                    const emptyKey = document.createElement('td');
+                    const closingBrace = document.createElement('td');
+                    closingBrace.className = 'value';
+                    closingBrace.innerHTML = '}';
+                    closingRow.appendChild(emptyKey);
+                    closingRow.appendChild(closingBrace);
+                    table.appendChild(closingRow);
+                } else {
+                    // 기본 값인 경우
+                    if (depth > 0) {
+                        keyCell.className += ' nested';
+                    }
+                    valueCell.textContent = formatValue(value);
+                    row.appendChild(keyCell);
+                    row.appendChild(valueCell);
+                    table.appendChild(row);
+                }
+            }
+            
+            for (const [key, value] of Object.entries(jsonData)) {
+                addRow(key, value);
+            }
+
+            messagesDiv.appendChild(table);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function formatValue(value) {
+            if (typeof value === 'string') {
+                return value;
+            }
+            return String(value);
+        }
+
+        // 메시지 폼 제출 처리
+        const messageForm = document.getElementById('messageForm');
+        const messageInput = document.getElementById('messageInput');
+
+        messageForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const message = messageInput.value.trim();
+            
+            if (message && ws.readyState === WebSocket.OPEN) {
+                const messageObj = {
+                    type: 'message',
+                    content: message,
+                    timestamp: new Date().toISOString(),
+                    clientId: myClientId // 서버에서 할당받은 클라이언트 ID
+                };
+                
+                ws.send(JSON.stringify(messageObj));
+                messageInput.value = '';
+            }
+        });
+
+        // textarea 자동 높이 조절
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+        // 클라이언트 ID 저장 변수
+        let myClientId = null;
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>WebSocket Test</title>
+</head>
+<body>
+  <h1>WebSocket 클라이언트</h1>
+  <button onclick="sendMessage()">메시지 보내기</button>
+  <pre id="log"></pre>
+
+  <script>
+    const log = (msg) => {
+      document.getElementById('log').textContent += msg + "\n";
+    };
+
+    // 서버 연결
+    const ws = new WebSocket("ws://localhost:8080");
+
+    ws.onopen = () => log("서버에 연결됨!");
+    ws.onmessage = (event) => log("서버 응답: " + event.data);
+    ws.onclose = () => log("서버 연결 종료");
+
+    function sendMessage() {
+      ws.send("안녕하세요 서버!");
+    }
+  </script>
+</body>
+</html>

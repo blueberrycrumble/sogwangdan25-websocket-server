@@ -1,0 +1,18 @@
+{
+  "name": "websocket_sogwangdan25",
+  "version": "1.0.0",
+  "description": "",
+  "main": "sogwangdan_unreal_server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "ws": "^8.18.3",
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  }
+}
